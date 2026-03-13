@@ -181,14 +181,19 @@ class SimulationTab(QWidget):
         self.progress.setValue(20)
 
         # ── Build circuit elements ──
-        # Node 0: Device port (bumps)
+        # Node 0: PWR pad (device port +)
         # Node 1: PWR plane
-        # Node 2: GND plane (reference, will be eliminated)
-        # Node 3: LGA port (output, for 2-port; unused in 1-port)
+        # Node 2: GND plane
+        # Node 3: GND pad (device port -)
         # Node 4+: Decap intermediate nodes
+        #
+        # Physical current path:
+        #   PWR pad → PWR bump vias → PWR plane → (cavity || decaps) → GND plane → GND bump vias → GND pad
+        # Port: (0, 3) — measures full PDN impedance including both via paths
 
         elements = []
-        next_node = 3
+        gnd_pad_node = 3
+        next_node = 4
 
         # Via height: for MLO, buried via from top to PWR plane; for PCB, through via
         if domain == 'mlo':
@@ -204,12 +209,12 @@ class SimulationTab(QWidget):
         elements.append((0, 1, Z_bump_pwr))
         self.progress.setValue(30)
 
-        # 2) Bump GND via: Node 0 → Node 2
+        # 2) Bump GND via: Node 2 (GND plane) → Node 3 (GND pad)
         n_gnd_bumps = geom_tab.gnd_bump_count.value()
         n_gnd_vias = n_gnd_bumps * via_per_bump + geom_tab.extra_gnd_vias.value()
         gnd_via_h = stk.via_height(stk.layers[0].number, gnd_layer) * 1e-3
         Z_bump_gnd = parallel_via_impedance(n_gnd_vias, gnd_via_h, hole_r, conductivity, freq)
-        elements.append((0, 2, Z_bump_gnd))
+        elements.append((2, gnd_pad_node, Z_bump_gnd))
 
         # 3) Plane cavity: Node 1 → Node 2
         # Place port at center for self-impedance (Z11 of cavity)
@@ -281,9 +286,12 @@ class SimulationTab(QWidget):
         self.progress.setValue(80)
 
         # ── Solve ──
-        z11 = solve_z11(freq, elements, port_nodes=(0, 2))
+        z11 = solve_z11(freq, elements, port_nodes=(0, gnd_pad_node))
         s11 = z_to_s11(z11, z0=1.0)
         self.progress.setValue(95)
+
+        # Plane capacitance (for result metadata)
+        C_plane = plane_capacitance(area, d_thickness, avg_dk)
 
         return {
             "domain": domain,
@@ -292,4 +300,5 @@ class SimulationTab(QWidget):
             "z11": z11,
             "s11": s11,
             "label": f"{domain.upper()} - {net_name}",
+            "C_plane": C_plane,
         }

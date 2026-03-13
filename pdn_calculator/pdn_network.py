@@ -102,6 +102,62 @@ def solve_z_2port(freq: np.ndarray, elements: list[tuple[int, int, np.ndarray]],
     return Z
 
 
+def solve_z_2port_diff(freq: np.ndarray, elements: list[tuple[int, int, np.ndarray]],
+                       port1_nodes: tuple[int, int],
+                       port2_nodes: tuple[int, int]) -> np.ndarray:
+    """
+    Build Y-matrix, solve for 2-port Z-matrix with differential port definitions.
+
+    port1_nodes: (positive, negative) for port 1
+    port2_nodes: (positive, negative) for port 2
+
+    Uses port1_nodes[1] as voltage reference (eliminated from Y-matrix).
+    Port currents are injected differentially: +1A at port+ and -1A at port-.
+    Port voltages are measured differentially: V(port+) - V(port-).
+
+    Returns: Z-matrix of shape (n_freq, 2, 2)
+    """
+    freq = np.asarray(freq, dtype=float)
+    n_freq = len(freq)
+    n_nodes = max(max(e[0], e[1]) for e in elements) + 1
+    Z = np.zeros((n_freq, 2, 2), dtype=complex)
+
+    ref_node = port1_nodes[1]
+    mask = [i for i in range(n_nodes) if i != ref_node]
+    n_red = len(mask)
+
+    ports = [port1_nodes, port2_nodes]
+
+    for fi in range(n_freq):
+        Y = np.zeros((n_nodes, n_nodes), dtype=complex)
+        for (ni, nj, Z_arr) in elements:
+            if Z_arr[fi] == 0:
+                continue
+            y = 1.0 / Z_arr[fi]
+            Y[ni, ni] += y
+            Y[nj, nj] += y
+            Y[ni, nj] -= y
+            Y[nj, ni] -= y
+
+        Y_red = Y[np.ix_(mask, mask)]
+
+        for col, (p_pos, p_neg) in enumerate(ports):
+            rhs = np.zeros(n_red, dtype=complex)
+            if p_pos != ref_node:
+                rhs[mask.index(p_pos)] += 1.0
+            if p_neg != ref_node:
+                rhs[mask.index(p_neg)] -= 1.0
+
+            v = np.linalg.solve(Y_red, rhs)
+
+            for row, (q_pos, q_neg) in enumerate(ports):
+                v_pos = v[mask.index(q_pos)] if q_pos != ref_node else 0.0
+                v_neg = v[mask.index(q_neg)] if q_neg != ref_node else 0.0
+                Z[fi, row, col] = v_pos - v_neg
+
+    return Z
+
+
 def z_to_s11(z11: np.ndarray, z0: float = 1.0) -> np.ndarray:
     """Convert Z11 to S11 reflection coefficient with given Z0 (default 1 ohm)."""
     return (z11 - z0) / (z11 + z0)

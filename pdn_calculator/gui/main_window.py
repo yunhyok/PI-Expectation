@@ -102,8 +102,35 @@ class MainWindow(QMainWindow):
 
     # ── Menu actions ─────────────────────────────────────
     def _new_project(self):
-        # TODO: Reset all tabs
-        pass
+        """Reset all tabs to default state."""
+        self.stackup_tab.mlo_table.setRowCount(0)
+        self.stackup_tab.pcb_table.setRowCount(0)
+        self.stackup_tab.pwr_table.setRowCount(0)
+        self.stackup_tab.power_net_config.entries.clear()
+        self.stackup_tab.gnd_info.setText("No pairings detected.")
+
+        self.geometry_tab.mlo_circle.setChecked(True)
+        self.geometry_tab.mlo_diameter.setValue(35.0)
+        self.geometry_tab.pcb_circle.setChecked(True)
+        self.geometry_tab.pcb_diameter.setValue(45.0)
+
+        self.decap_tab.mlo_decap_table.setRowCount(0)
+        self.decap_tab.pcb_decap_table.setRowCount(0)
+        self.decap_tab.bulk_model_path = ""
+        self.decap_tab.bulk_model_label.setText("No model")
+        self.decap_tab.bulk_count.setValue(0)
+
+        self.simulation_tab.domain_combo.setCurrentIndex(0)
+        self.simulation_tab.pwr_net_combo.clear()
+        self.simulation_tab.status_label.setText("Ready.")
+        self.simulation_tab.progress.setValue(0)
+
+        self.results_tab.results.clear()
+        self.results_tab._rebuild_toggles()
+        self.results_tab._update_plots()
+        self.results_tab._update_summary()
+
+        self.setWindowTitle("PDN Impedance Calculator")
 
     def _open_project(self):
         path, _ = QFileDialog.getOpenFileName(
@@ -112,9 +139,23 @@ class MainWindow(QMainWindow):
             return
         try:
             with open(path, 'r') as f:
-                _proj = json.load(f)
-            QMessageBox.information(self, "Info",
-                "Project loaded. (Full restore in Phase 3)")
+                proj = json.load(f)
+
+            if "stackup" in proj:
+                self.stackup_tab.set_state(proj["stackup"])
+            if "geometry" in proj:
+                self.geometry_tab.set_state(proj["geometry"])
+            if "decap" in proj:
+                self.decap_tab.set_state(proj["decap"])
+            if "simulation" in proj:
+                self.simulation_tab.set_state(proj["simulation"])
+
+            net_names = self.stackup_tab.power_net_config.power_net_names()
+            self.simulation_tab.update_power_nets(net_names)
+
+            self.settings["last_project_path"] = path
+            self.setWindowTitle(f"PDN Impedance Calculator - {Path(path).stem}")
+            QMessageBox.information(self, "Info", f"Project loaded: {path}")
         except Exception as e:
             QMessageBox.critical(self, "Error", str(e))
 
@@ -129,9 +170,12 @@ class MainWindow(QMainWindow):
                 "stackup": self.stackup_tab.get_state(),
                 "geometry": self.geometry_tab.get_state(),
                 "decap": self.decap_tab.get_state(),
+                "simulation": self.simulation_tab.get_state(),
             }
             with open(path, 'w') as f:
                 json.dump(proj, f, indent=2)
+            self.settings["last_project_path"] = path
+            self.setWindowTitle(f"PDN Impedance Calculator - {Path(path).stem}")
             QMessageBox.information(self, "Info", f"Project saved: {path}")
         except Exception as e:
             QMessageBox.critical(self, "Error", str(e))
@@ -153,7 +197,7 @@ class MainWindow(QMainWindow):
         QMessageBox.about(self, "About",
             "PDN Impedance Calculator\n\n"
             "SOC Probe Card PDN impedance estimation tool.\n"
-            "Phase 2: Single-Domain GUI")
+            "Phase 3: Full Integration (MLO+PCB Merge)")
 
     def closeEvent(self, event):
         geo = self.geometry()

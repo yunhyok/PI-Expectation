@@ -392,3 +392,59 @@ class StackupTab(QWidget):
             "pcb_stackup": _table_data(self.pcb_table),
             "power_nets": _table_data(self.pwr_table),
         }
+
+    def set_state(self, state: dict):
+        """Restore tab state from project data."""
+        # Restore material DB
+        mat_path = state.get("material_path", "")
+        if mat_path and Path(mat_path).exists():
+            self.material_db = MaterialDB()
+            self.material_db.load_csv(mat_path)
+            n = len(self.material_db)
+            self.mat_status.setText(
+                f"{n} materials loaded "
+                f"({len(self.material_db.metals())} metals, "
+                f"{len(self.material_db.dielectrics())} dielectrics)")
+            self.mat_path_label.setText(mat_path)
+
+        # Restore stackup tables
+        self._restore_stackup_table(self.mlo_table, state.get("mlo_stackup", []))
+        self._restore_stackup_table(self.pcb_table, state.get("pcb_stackup", []))
+
+        # Restore power net table
+        self._restore_pwr_table(state.get("power_nets", []))
+
+        self._on_stackup_changed()
+
+    def _restore_stackup_table(self, table: QTableWidget, rows: list):
+        table.blockSignals(True)
+        table.setRowCount(0)
+        mat_names = sorted(self.material_db.materials.keys())
+        for row_data in rows:
+            r = table.rowCount()
+            table.insertRow(r)
+            for c, val in enumerate(row_data):
+                if c == 3:  # material combo
+                    combo = QComboBox()
+                    combo.addItems(mat_names)
+                    combo.setCurrentText(val)
+                    combo.currentTextChanged.connect(lambda: self._update_type_column(table))
+                    table.setCellWidget(r, c, combo)
+                elif c == 4:  # type (readonly)
+                    item = QTableWidgetItem(val)
+                    item.setFlags(item.flags() & ~Qt.ItemIsEditable)
+                    table.setItem(r, c, item)
+                else:
+                    table.setItem(r, c, QTableWidgetItem(str(val)))
+        table.blockSignals(False)
+        self._update_type_column(table)
+
+    def _restore_pwr_table(self, rows: list):
+        self.pwr_table.blockSignals(True)
+        self.pwr_table.setRowCount(0)
+        for row_data in rows:
+            r = self.pwr_table.rowCount()
+            self.pwr_table.insertRow(r)
+            for c, val in enumerate(row_data):
+                self.pwr_table.setItem(r, c, QTableWidgetItem(str(val)))
+        self.pwr_table.blockSignals(False)

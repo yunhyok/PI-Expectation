@@ -227,3 +227,31 @@ class DecapTab(QWidget):
             "bulk_count": self.bulk_count.value(),
             "bulk_via_count": self.bulk_via_count.value(),
         }
+
+    def set_state(self, state: dict):
+        """Restore tab state from project data."""
+        self._restore_decap_table(self.mlo_decap_table, state.get("mlo_decaps", []))
+        self._restore_decap_table(self.pcb_decap_table, state.get("pcb_decaps", []))
+        self.bulk_model_path = state.get("bulk_model", "")
+        if self.bulk_model_path:
+            self.bulk_model_label.setText(Path(self.bulk_model_path).name)
+        else:
+            self.bulk_model_label.setText("No model")
+        self.bulk_count.setValue(state.get("bulk_count", 0))
+        self.bulk_via_count.setValue(state.get("bulk_via_count", 2.0))
+
+    def _restore_decap_table(self, table: QTableWidget, rows: list):
+        table.blockSignals(True)
+        table.setRowCount(0)
+        for row_data in rows:
+            r = table.rowCount()
+            table.insertRow(r)
+            for c, val in enumerate(row_data):
+                if c == 5:  # mounting side combo
+                    combo = QComboBox()
+                    combo.addItems(["Top", "Bottom"])
+                    combo.setCurrentText(str(val))
+                    table.setCellWidget(r, c, combo)
+                else:
+                    table.setItem(r, c, QTableWidgetItem(str(val)))
+        table.blockSignals(False)

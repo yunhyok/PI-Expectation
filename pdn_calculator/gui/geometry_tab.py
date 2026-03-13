@@ -141,9 +141,12 @@ class GeometryTab(QWidget):
         self.lga_y_pitch = self._dspin(0.80, 0.01, 10.0, " mm")
         self.pwr_lga_count = QSpinBox(); self.pwr_lga_count.setRange(1, 10000); self.pwr_lga_count.setValue(50)
         self.gnd_lga_count = QSpinBox(); self.gnd_lga_count.setRange(1, 10000); self.gnd_lga_count.setValue(50)
+        self.lga_ball_height = self._dspin(0.30, 0.01, 5.0, " mm", "Ball Height")
+        self.lga_ball_diameter = self._dspin(0.30, 0.01, 5.0, " mm", "Ball Diameter")
         for i, (label, widget) in enumerate([
             ("X Pitch:", self.lga_x_pitch), ("Y Pitch:", self.lga_y_pitch),
             ("PWR LGA Count:", self.pwr_lga_count), ("GND LGA Count:", self.gnd_lga_count),
+            ("Ball Height:", self.lga_ball_height), ("Ball Diameter:", self.lga_ball_diameter),
         ]):
             lga_lay.addWidget(QLabel(label), i, 0)
             lga_lay.addWidget(widget, i, 1)
@@ -264,6 +267,17 @@ class GeometryTab(QWidget):
                 "shield_bottom": self.pcb_shield_bot.isChecked(),
             }
 
+    def get_lga_params(self) -> dict:
+        """Return LGA parameters in mm."""
+        return {
+            "x_pitch": self.lga_x_pitch.value(),
+            "y_pitch": self.lga_y_pitch.value(),
+            "pwr_count": self.pwr_lga_count.value(),
+            "gnd_count": self.gnd_lga_count.value(),
+            "ball_height": self.lga_ball_height.value(),
+            "ball_diameter": self.lga_ball_diameter.value(),
+        }
+
     def get_state(self) -> dict:
         return {
             "mlo_substrate": {
@@ -284,13 +298,63 @@ class GeometryTab(QWidget):
                 "pwr_count": self.pwr_bump_count.value(),
                 "gnd_count": self.gnd_bump_count.value(),
             },
-            "lga": {
-                "x_pitch": self.lga_x_pitch.value(),
-                "y_pitch": self.lga_y_pitch.value(),
-                "pwr_count": self.pwr_lga_count.value(),
-                "gnd_count": self.gnd_lga_count.value(),
-            },
+            "lga": self.get_lga_params(),
             "via_per_bump": self.via_per_bump.value(),
             "via_per_decap": self.via_per_decap.value(),
             "extra_gnd_vias": self.extra_gnd_vias.value(),
         }
+
+    def set_state(self, state: dict):
+        """Restore tab state from project data."""
+        ms = state.get("mlo_substrate", {})
+        if ms.get("shape") == "rectangle":
+            self.mlo_rect.setChecked(True)
+        else:
+            self.mlo_circle.setChecked(True)
+        self.mlo_diameter.setValue(ms.get("diameter", 35.0))
+        self.mlo_width.setValue(ms.get("width", 35.0))
+        self.mlo_length.setValue(ms.get("length", 35.0))
+
+        ps = state.get("pcb_substrate", {})
+        if ps.get("shape") == "rectangle":
+            self.pcb_rect.setChecked(True)
+        else:
+            self.pcb_circle.setChecked(True)
+        self.pcb_diameter.setValue(ps.get("diameter", 45.0))
+        self.pcb_width.setValue(ps.get("width", 45.0))
+        self.pcb_length.setValue(ps.get("length", 45.0))
+
+        mv = state.get("mlo_via", {})
+        self.mlo_via_pad.setValue(mv.get("pad", 0.15))
+        self.mlo_via_antipad.setValue(mv.get("antipad", 0.25))
+        self.mlo_via_hole.setValue(mv.get("hole", 0.08))
+        self.mlo_via_clearance.setValue(mv.get("clearance", 0.05))
+        self.mlo_shield_top.setChecked(mv.get("shield_top", True))
+        self.mlo_shield_bot.setChecked(mv.get("shield_bottom", False))
+
+        pv = state.get("pcb_via", {})
+        self.pcb_via_pad.setValue(pv.get("pad", 0.40))
+        self.pcb_via_antipad.setValue(pv.get("antipad", 0.65))
+        self.pcb_via_hole.setValue(pv.get("hole", 0.20))
+        self.pcb_via_clearance.setValue(pv.get("clearance", 0.10))
+        self.pcb_shield_top.setChecked(pv.get("shield_top", True))
+        self.pcb_shield_bot.setChecked(pv.get("shield_bottom", True))
+
+        bp = state.get("bump", {})
+        self.bump_x_pitch.setValue(bp.get("x_pitch", 0.40))
+        self.bump_y_pitch.setValue(bp.get("y_pitch", 0.40))
+        self.pwr_bump_count.setValue(bp.get("pwr_count", 100))
+        self.gnd_bump_count.setValue(bp.get("gnd_count", 100))
+
+        lp = state.get("lga", {})
+        self.lga_x_pitch.setValue(lp.get("x_pitch", 0.80))
+        self.lga_y_pitch.setValue(lp.get("y_pitch", 0.80))
+        self.pwr_lga_count.setValue(lp.get("pwr_count", 50))
+        self.gnd_lga_count.setValue(lp.get("gnd_count", 50))
+        self.lga_ball_height.setValue(lp.get("ball_height", 0.30))
+        self.lga_ball_diameter.setValue(lp.get("ball_diameter", 0.30))
+
+        self.via_per_bump.setValue(state.get("via_per_bump", 1.0))
+        self.via_per_decap.setValue(state.get("via_per_decap", 2.0))
+        self.extra_gnd_vias.setValue(state.get("extra_gnd_vias", 0.0))
+        self._update_areas()

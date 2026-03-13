@@ -29,11 +29,17 @@ class TestViaInductance:
         L_wide = via_inductance(h, 0.10e-3)
         assert L_narrow > L_wide
 
-    def test_zero_height(self):
-        assert via_inductance(0, 0.04e-3) == 0.0
+    def test_zero_height_raises(self):
+        with pytest.raises(ValueError):
+            via_inductance(0, 0.04e-3)
 
-    def test_zero_radius(self):
-        assert via_inductance(0.2e-3, 0) == 0.0
+    def test_zero_radius_raises(self):
+        with pytest.raises(ValueError):
+            via_inductance(0.2e-3, 0)
+
+    def test_negative_height_raises(self):
+        with pytest.raises(ValueError):
+            via_inductance(-0.1e-3, 0.04e-3)
 
 
 class TestViaResistance:

@@ -16,11 +16,27 @@ C_LIGHT = 3e8               # m/s
 def plane_capacitance(area: float, d: float, eps_r: float) -> float:
     """
     Parallel-plate capacitance.
-    area: plane area [m^2]
-    d: dielectric thickness [m]
-    eps_r: relative permittivity (Dk)
-    Returns: capacitance [F]
+
+    Parameters
+    ----------
+    area : float
+        Plane area [m^2]. Must be > 0.
+    d : float
+        Dielectric thickness [m]. Must be > 0.
+    eps_r : float
+        Relative permittivity (Dk). Must be > 0.
+
+    Returns
+    -------
+    float
+        Capacitance [F].
     """
+    if area <= 0:
+        raise ValueError(f"plane_capacitance: area={area} must be > 0")
+    if d <= 0:
+        raise ValueError(f"plane_capacitance: d={d} must be > 0")
+    if eps_r <= 0:
+        raise ValueError(f"plane_capacitance: eps_r={eps_r} must be > 0")
     return EPS_0 * eps_r * area / d
 
 
@@ -46,15 +62,46 @@ def cavity_impedance(W: float, L: float, d: float, eps_r: float,
     """
     Cavity model impedance between two via port locations.
 
-    W, L: plane dimensions [m]
-    d: plane separation [m]
-    eps_r, tan_d: dielectric properties
-    conductivity: metal conductivity [S/m]
-    x1, y1, x2, y2: port positions [m] (from corner origin)
-    m_max, n_max: max mode indices
-    Returns: Z(f) complex array
+    Parameters
+    ----------
+    W, L : float
+        Plane dimensions [m]. Must be > 0.
+    d : float
+        Plane separation [m]. Must be > 0.
+    eps_r : float
+        Relative permittivity. Must be > 0.
+    tan_d : float
+        Loss tangent. Must be >= 0.
+    conductivity : float
+        Metal conductivity [S/m]. Must be > 0.
+    freq : np.ndarray
+        Frequency array [Hz]. All values must be > 0.
+    x1, y1, x2, y2 : float
+        Port positions [m] (from corner origin). Must be within [0, W] x [0, L].
+    m_max, n_max : int
+        Max mode indices. Must be >= 0.
+
+    Returns
+    -------
+    np.ndarray
+        Z(f) complex impedance array.
     """
+    if W <= 0 or L <= 0:
+        raise ValueError(f"cavity_impedance: W={W} and L={L} must be > 0")
+    if d <= 0:
+        raise ValueError(f"cavity_impedance: d={d} must be > 0")
+    if eps_r <= 0:
+        raise ValueError(f"cavity_impedance: eps_r={eps_r} must be > 0")
+    if tan_d < 0:
+        raise ValueError(f"cavity_impedance: tan_d={tan_d} must be >= 0")
+    if conductivity <= 0:
+        raise ValueError(f"cavity_impedance: conductivity={conductivity} must be > 0")
+    if m_max < 0 or n_max < 0:
+        raise ValueError(f"cavity_impedance: m_max={m_max} and n_max={n_max} must be >= 0")
+
     freq = np.asarray(freq, dtype=float)
+    if np.any(freq <= 0):
+        raise ValueError("cavity_impedance: all frequencies must be > 0")
     omega = 2 * np.pi * freq
     Z = np.zeros(len(freq), dtype=complex)
 

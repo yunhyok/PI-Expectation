@@ -120,6 +120,7 @@ class SimulationTab(QWidget):
 
     def _run_calculation(self) -> dict:
         """Dispatch to single-domain or merged calculation."""
+        self._validate_inputs()
         domain_idx = self.domain_combo.currentIndex()
         if domain_idx == 0:
             return self._calculate_single_domain('mlo')
@@ -127,6 +128,41 @@ class SimulationTab(QWidget):
             return self._calculate_single_domain('pcb')
         else:
             return self._calculate_merged()
+
+    def _validate_inputs(self):
+        """Pre-flight validation of all inputs before calculation."""
+        main = self.window()
+        stackup_tab = main.stackup_tab
+        geom_tab = main.geometry_tab
+
+        net_name = self.pwr_net_combo.currentText()
+        if not net_name:
+            raise ValueError("No power net selected. Define power nets in the Stackup tab.")
+
+        if self.freq_start.value() >= self.freq_stop.value():
+            raise ValueError("Start frequency must be less than stop frequency.")
+
+        domain_idx = self.domain_combo.currentIndex()
+        domains = ['mlo'] if domain_idx == 0 else ['pcb'] if domain_idx == 1 else ['mlo', 'pcb']
+
+        for domain in domains:
+            table = stackup_tab.mlo_table if domain == 'mlo' else stackup_tab.pcb_table
+            if table.rowCount() == 0:
+                raise ValueError(f"No {domain.upper()} stackup layers defined. "
+                                 f"Add layers in the Stackup tab.")
+
+            if not stackup_tab.material_db.materials:
+                raise ValueError("No materials loaded. Load a material.csv file first.")
+
+            via_params = geom_tab.get_via_params(domain)
+            if via_params["hole"] <= 0:
+                raise ValueError(f"{domain.upper()} via hole diameter must be > 0.")
+
+        if domain_idx == 2:
+            if geom_tab.pwr_lga_count.value() < 1:
+                raise ValueError("PWR LGA count must be >= 1 for merged calculation.")
+            if geom_tab.gnd_lga_count.value() < 1:
+                raise ValueError("GND LGA count must be >= 1 for merged calculation.")
 
     # ── Helpers ───────────────────────────────────────────
 

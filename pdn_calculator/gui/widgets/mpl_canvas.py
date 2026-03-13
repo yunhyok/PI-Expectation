@@ -41,7 +41,7 @@ class PlotWidget(QWidget):
     def _on_mouse_move(self, event):
         if event.inaxes:
             self.cursor_label.setText(
-                f"f = {event.xdata:.4g} Hz,  |Z| = {event.ydata:.4g} \u03A9"
+                f"f = {event.xdata:.4g} MHz,  |Z| = {event.ydata:.4g} \u03A9"
             )
         else:
             self.cursor_label.setText("")

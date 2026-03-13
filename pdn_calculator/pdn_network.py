@@ -4,7 +4,23 @@ Uses Modified Nodal Analysis (MNA).
 Ref: Ho, Ruehli, Brennan, IEEE Trans. CAS, 1975.
 """
 
+import warnings
+
 import numpy as np
+
+# Condition number threshold for Y-matrix ill-conditioning warning
+COND_THRESHOLD = 1e14
+
+
+def _check_condition(Y_red: np.ndarray, freq_val: float) -> None:
+    """Warn if Y-matrix is ill-conditioned at a given frequency."""
+    cond = np.linalg.cond(Y_red)
+    if cond > COND_THRESHOLD:
+        warnings.warn(
+            f"Y-matrix ill-conditioned at f={freq_val:.4g} Hz (cond={cond:.2e}). "
+            f"Results may be inaccurate.",
+            stacklevel=3,
+        )
 
 
 def solve_z11(freq: np.ndarray, elements: list[tuple[int, int, np.ndarray]],
@@ -42,6 +58,7 @@ def solve_z11(freq: np.ndarray, elements: list[tuple[int, int, np.ndarray]],
 
         # Reduce: remove GND node row/col
         Y_red = Y[np.ix_(mask, mask)]
+        _check_condition(Y_red, freq[fi])
 
         # Solve for Z11: need the (port_idx, port_idx) element of Y_red^{-1}
         rhs = np.zeros(n_red, dtype=complex)
@@ -90,6 +107,7 @@ def solve_z_2port(freq: np.ndarray, elements: list[tuple[int, int, np.ndarray]],
             Y[nj, ni] -= y
 
         Y_red = Y[np.ix_(mask, mask)]
+        _check_condition(Y_red, freq[fi])
 
         # Solve for columns corresponding to port nodes
         for col_idx, pi in enumerate(port_indices):
@@ -140,6 +158,7 @@ def solve_z_2port_diff(freq: np.ndarray, elements: list[tuple[int, int, np.ndarr
             Y[nj, ni] -= y
 
         Y_red = Y[np.ix_(mask, mask)]
+        _check_condition(Y_red, freq[fi])
 
         for col, (p_pos, p_neg) in enumerate(ports):
             rhs = np.zeros(n_red, dtype=complex)

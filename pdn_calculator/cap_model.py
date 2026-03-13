@@ -189,6 +189,19 @@ def s2p_to_impedance(filepath: str | Path, freq_target: np.ndarray) -> np.ndarra
 
     # Interpolate to target frequency grid
     freq_orig = ntwk.f  # Hz
+
+    # Warn if target frequencies extend beyond S2P data range
+    f_min_s2p, f_max_s2p = freq_orig[0], freq_orig[-1]
+    f_min_target, f_max_target = freq_target.min(), freq_target.max()
+    if f_min_target < f_min_s2p * 0.99 or f_max_target > f_max_s2p * 1.01:
+        import warnings
+        warnings.warn(
+            f"S2P data covers {f_min_s2p:.4g}–{f_max_s2p:.4g} Hz, but target "
+            f"range is {f_min_target:.4g}–{f_max_target:.4g} Hz. "
+            f"Extrapolated values may be inaccurate.",
+            stacklevel=2,
+        )
+
     z_real_interp = np.interp(freq_target, freq_orig, z_1port.real)
     z_imag_interp = np.interp(freq_target, freq_orig, z_1port.imag)
 

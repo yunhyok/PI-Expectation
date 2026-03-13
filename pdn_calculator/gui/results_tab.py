@@ -112,12 +112,23 @@ class ResultsTab(QWidget):
         colors = ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd']
         for i, r in enumerate(visible):
             color = colors[i % len(colors)]
-            ax.loglog(r["freq"], np.abs(r["z11"]), color=color,
+            freq_mhz = r["freq"] / 1e6
+            z_mag = np.abs(r["z11"])
+            ax.loglog(freq_mhz, z_mag, color=color,
                       linewidth=1.5, label=r["label"])
-        ax.set_xlabel('Frequency [Hz]')
+
+            # Annotate resonance peaks (local maxima in |Z11|)
+            self._annotate_resonances(ax, freq_mhz, z_mag, color)
+
+        ax.set_xlabel('Frequency [MHz]')
         ax.set_ylabel('|Z11| [\u03A9]')
         ax.set_title('PDN Impedance |Z11|')
         ax.grid(True, which='both', alpha=0.3)
+
+        # Add frequency markers at 1, 10, 100, 1000 MHz
+        for f_marker in [1, 10, 100, 1000]:
+            ax.axvline(x=f_marker, color='gray', linestyle=':', alpha=0.4, linewidth=0.8)
+
         if visible:
             ax.legend(fontsize=9)
         self.z_plot.draw()
@@ -127,16 +138,38 @@ class ResultsTab(QWidget):
         ax2 = self.s_plot.ax
         for i, r in enumerate(visible):
             color = colors[i % len(colors)]
+            freq_mhz = r["freq"] / 1e6
             s11_db = 20 * np.log10(np.abs(r["s11"]) + 1e-30)
-            ax2.semilogx(r["freq"], s11_db, color=color,
+            ax2.semilogx(freq_mhz, s11_db, color=color,
                          linewidth=1.5, label=r["label"])
-        ax2.set_xlabel('Frequency [Hz]')
+        ax2.set_xlabel('Frequency [MHz]')
         ax2.set_ylabel('S11 [dB]')
         ax2.set_title('S11 (Z0 = 1 \u03A9)')
         ax2.grid(True, which='both', alpha=0.3)
+
+        for f_marker in [1, 10, 100, 1000]:
+            ax2.axvline(x=f_marker, color='gray', linestyle=':', alpha=0.4, linewidth=0.8)
+
         if visible:
             ax2.legend(fontsize=9)
         self.s_plot.draw()
+
+    @staticmethod
+    def _annotate_resonances(ax, freq_mhz, z_mag, color):
+        """Mark local maxima (anti-resonances) on the Z11 plot."""
+        if len(z_mag) < 5:
+            return
+        # Find local maxima (peaks) using simple comparison
+        for i in range(2, len(z_mag) - 2):
+            if (z_mag[i] > z_mag[i-1] and z_mag[i] > z_mag[i+1] and
+                    z_mag[i] > z_mag[i-2] and z_mag[i] > z_mag[i+2]):
+                ax.annotate(
+                    f'{freq_mhz[i]:.1f} MHz\n{z_mag[i]:.3g} \u03A9',
+                    xy=(freq_mhz[i], z_mag[i]),
+                    fontsize=7, color=color, alpha=0.8,
+                    textcoords='offset points', xytext=(5, 5),
+                    arrowprops=dict(arrowstyle='->', color=color, alpha=0.5, lw=0.8),
+                )
 
     def _update_summary(self):
         self.summary_table.setRowCount(0)

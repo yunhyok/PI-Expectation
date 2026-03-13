@@ -3,10 +3,13 @@
 import json
 from pathlib import Path
 
+import numpy as np
+
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QFileDialog, QMainWindow, QMenu, QMenuBar, QMessageBox,
-    QSplitter, QTabWidget, QVBoxLayout, QWidget,
+    QSplitter, QStatusBar, QTabWidget, QVBoxLayout, QWidget,
 )
 
 from ..settings import load_settings, save_settings
@@ -27,6 +30,8 @@ class MainWindow(QMainWindow):
 
         self._build_menu()
         self._build_central()
+        self._build_statusbar()
+        self._setup_shortcuts()
         self._connect_signals()
 
         # Auto-load materials if path saved
@@ -84,6 +89,20 @@ class MainWindow(QMainWindow):
 
         self.setCentralWidget(splitter)
 
+    def _build_statusbar(self):
+        self.status_bar = QStatusBar()
+        self.setStatusBar(self.status_bar)
+        self.status_bar.showMessage("Ready.")
+
+    def _setup_shortcuts(self):
+        QShortcut(QKeySequence("Ctrl+S"), self, self._save_project)
+        QShortcut(QKeySequence("Ctrl+O"), self, self._open_project)
+        QShortcut(QKeySequence("Ctrl+N"), self, self._new_project)
+        QShortcut(QKeySequence("Ctrl+R"), self, self._run_calculation_shortcut)
+
+    def _run_calculation_shortcut(self):
+        self.simulation_tab._on_calculate()
+
     def _connect_signals(self):
         self.stackup_tab.data_changed.connect(self._on_data_changed)
         self.geometry_tab.data_changed.connect(self._on_data_changed)
@@ -99,6 +118,11 @@ class MainWindow(QMainWindow):
         """Forward calculation result to results tab."""
         self.results_tab.add_result(result)
         self.tabs.setCurrentWidget(self.results_tab)
+        z_mag = np.abs(result['z11'])
+        self.status_bar.showMessage(
+            f"Calculation complete: {result['label']} | "
+            f"|Z11| range: {z_mag.min():.4g} - {z_mag.max():.4g} \u03A9"
+        )
 
     # ── Menu actions ─────────────────────────────────────
     def _new_project(self):
@@ -197,7 +221,8 @@ class MainWindow(QMainWindow):
         QMessageBox.about(self, "About",
             "PDN Impedance Calculator\n\n"
             "SOC Probe Card PDN impedance estimation tool.\n"
-            "Phase 3: Full Integration (MLO+PCB Merge)")
+            "Phase 4: Validation & Polish\n\n"
+            "Shortcuts: Ctrl+N New, Ctrl+O Open, Ctrl+S Save, Ctrl+R Run")
 
     def closeEvent(self, event):
         geo = self.geometry()

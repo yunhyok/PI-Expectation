@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
 from ..material_db import MaterialDB
 from ..stackup import Stackup, find_gnd_return_layer
 from ..power_net import PowerNetConfig
+from .widgets.stackup_view import StackupCrossSectionView
 
 COLOR_METAL = QColor(173, 216, 230)       # light blue
 COLOR_DIELECTRIC = QColor(255, 228, 181)  # amber
@@ -63,6 +64,8 @@ class StackupTab(QWidget):
         mlo_btn_lay.addStretch()
         mlo_lay.addLayout(mlo_btn_lay)
         mlo_lay.addWidget(self.mlo_table)
+        self.mlo_xsection = StackupCrossSectionView()
+        mlo_lay.addWidget(self.mlo_xsection)
         layout.addWidget(mlo_group)
 
         # PCB Stackup
@@ -81,6 +84,8 @@ class StackupTab(QWidget):
         pcb_btn_lay.addStretch()
         pcb_lay.addLayout(pcb_btn_lay)
         pcb_lay.addWidget(self.pcb_table)
+        self.pcb_xsection = StackupCrossSectionView()
+        pcb_lay.addWidget(self.pcb_xsection)
         layout.addWidget(pcb_group)
 
         # Power Net Assignment
@@ -310,7 +315,40 @@ class StackupTab(QWidget):
     def _on_stackup_changed(self):
         self._sync_power_net_config()
         self._update_gnd_pairing()
+        self._update_cross_sections()
         self.data_changed.emit()
+
+    def _update_cross_sections(self):
+        """Refresh cross-section views from table data."""
+        pwr_layers = set()
+        gnd_layer_nums = set()
+        for entry in self.power_net_config.entries:
+            name_upper = entry.pwr_name.upper()
+            if name_upper in ('GND', 'DGND', 'AGND', 'VSS', 'DVSS', 'AVSS'):
+                gnd_layer_nums.add(entry.layer_number)
+            else:
+                pwr_layers.add(entry.layer_number)
+
+        for table, view in [(self.mlo_table, self.mlo_xsection),
+                            (self.pcb_table, self.pcb_xsection)]:
+            layers = []
+            for r in range(table.rowCount()):
+                try:
+                    num = int(table.item(r, 0).text())
+                    name = table.item(r, 1).text()
+                    thickness = float(table.item(r, 2).text())
+                    type_item = table.item(r, 4)
+                    is_metal = type_item and type_item.text() == "Metal"
+                    layers.append({
+                        "name": name,
+                        "thickness_mm": thickness,
+                        "is_metal": is_metal,
+                        "is_gnd": num in gnd_layer_nums and is_metal,
+                        "is_pwr": num in pwr_layers and is_metal,
+                    })
+                except (ValueError, AttributeError):
+                    continue
+            view.set_layers(layers)
 
     def _sync_power_net_config(self):
         from ..power_net import PowerNetEntry

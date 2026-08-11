@@ -1,0 +1,176 @@
+{
+  "ownershipMarker": "Owned by Markdown HTML Companion v0.1.0",
+  "schemaVersion": 1,
+  "generator": {
+    "name": "Markdown HTML Companion",
+    "version": "0.1.0"
+  },
+  "generatedAt": "2026-08-11T02:13:56.526224+00:00",
+  "repository": "yunhyok/PI-Expectation",
+  "baseBranch": "main",
+  "baseSha": "5fd028a278805b15c47e06f204b83321b15de1dd",
+  "branch": "codex/add-html-companions-20260811",
+  "sourceMarkdownCount": 6,
+  "generatedHtmlCount": 6,
+  "documents": [
+    {
+      "source": ".github/workflows/PDN_CALC_SPEC.md",
+      "sourceBlobSha": "9136b442eb6be6911e2691a2af859b47d1684053",
+      "sourceSha256": "ae0107164a69451131b397547643818104e728ddb920a82c73128e1e9c6c1124",
+      "output": ".github/workflows/PDN_CALC_SPEC.companion.html",
+      "outputSha256": "6811ad6c389ac9acf3d76c836be8955f234f87c7552674b88ed912cd3a9991a2",
+      "headingCount": 36,
+      "visualClassification": "ARCHITECTURE",
+      "visualTitle": "PDN calculator topology and modules",
+      "diagramAdded": true,
+      "evidence": [
+        {
+          "lineStart": 13,
+          "lineEnd": 24,
+          "summary": "Device-to-tester physical path, port direction, and unified GND are defined."
+        },
+        {
+          "lineStart": 26,
+          "lineEnd": 41,
+          "summary": "MLO/PCB per-net paths and LGA interface are explicit."
+        },
+        {
+          "lineStart": 45,
+          "lineEnd": 73,
+          "summary": "Module tree names parsers, models, network assembly, merge, GUI, and tests."
+        }
+      ],
+      "urlCount": 37
+    },
+    {
+      "source": "CHANGELOG.md",
+      "sourceBlobSha": "41d50ff88a8ccebc9571bd4f269228559c0d5881",
+      "sourceSha256": "93ab4cc930a26dffc5ed33d16cb9e5288294b5b92f4f3661c19fb4162c16330c",
+      "output": "CHANGELOG.companion.html",
+      "outputSha256": "ff315a22030206fd74878f6229d4336da3fab56389927d8c29fcec9a4e17b818",
+      "headingCount": 9,
+      "visualClassification": "TIMELINE",
+      "visualTitle": "PDN calculator delivery timeline",
+      "diagramAdded": true,
+      "evidence": [
+        {
+          "lineStart": 3,
+          "lineEnd": 15,
+          "summary": "Phase 4 validation/polish additions are listed."
+        },
+        {
+          "lineStart": 17,
+          "lineEnd": 25,
+          "summary": "Phase 3 full integration additions are listed."
+        },
+        {
+          "lineStart": 27,
+          "lineEnd": 36,
+          "summary": "Phase 2 GUI additions are listed."
+        },
+        {
+          "lineStart": 38,
+          "lineEnd": 52,
+          "summary": "Phase 1 core-engine additions are listed."
+        }
+      ],
+      "urlCount": 10
+    },
+    {
+      "source": "CLAUDE.md",
+      "sourceBlobSha": "0e584ca2e1d3a99b41e23a00294e203432ac15bc",
+      "sourceSha256": "785fd5dda3598f8fff4ff7e32ceffce83970b6bac52a0fa34ed062f74ac53946",
+      "output": "CLAUDE.companion.html",
+      "outputSha256": "62a6b9964d5ec14e34657ce6fe69db8dfc2176baddd1eb380d2234fe4052f79f",
+      "headingCount": 1,
+      "visualClassification": "NONE",
+      "visualTitle": "PDN specification pointer",
+      "diagramAdded": false,
+      "evidence": [
+        {
+          "lineStart": 1,
+          "lineEnd": 3,
+          "summary": "The file only points readers to PDN_CALC_SPEC.md and Phase 1."
+        }
+      ],
+      "urlCount": 2
+    },
+    {
+      "source": "DOCUMENTATION.md",
+      "sourceBlobSha": "cea144d79fae9ab154d5e67bfce406f91326a162",
+      "sourceSha256": "c5120c5f7fe1aa1213747a835db96fe2f88987ade20c9ac8fe91058092e01de7",
+      "output": "DOCUMENTATION.companion.html",
+      "outputSha256": "2171e2b2d962b119bd1de6a47658d067b31087b4fdeaed6e3951629891e7349f",
+      "headingCount": 33,
+      "visualClassification": "ARCHITECTURE",
+      "visualTitle": "PDN equivalent circuit",
+      "diagramAdded": true,
+      "evidence": [
+        {
+          "lineStart": 15,
+          "lineEnd": 40,
+          "summary": "Equivalent circuit, decap branch, MLO+PCB two-port cascade, and port convention are defined."
+        },
+        {
+          "lineStart": 217,
+          "lineEnd": 240,
+          "summary": "GUI architecture, tab details, and settings persistence are documented."
+        }
+      ],
+      "urlCount": 34
+    },
+    {
+      "source": "PDN_CALC_SPEC.md",
+      "sourceBlobSha": "9136b442eb6be6911e2691a2af859b47d1684053",
+      "sourceSha256": "ae0107164a69451131b397547643818104e728ddb920a82c73128e1e9c6c1124",
+      "output": "PDN_CALC_SPEC.companion.html",
+      "outputSha256": "4f8dfdbc1fa4c58e8efc5a84879d60e03cbc8a9a3a86555552d4c612538394a2",
+      "headingCount": 36,
+      "visualClassification": "ARCHITECTURE",
+      "visualTitle": "PDN calculator topology and modules",
+      "diagramAdded": true,
+      "evidence": [
+        {
+          "lineStart": 13,
+          "lineEnd": 24,
+          "summary": "Device-to-tester physical path, port direction, and unified GND are defined."
+        },
+        {
+          "lineStart": 26,
+          "lineEnd": 41,
+          "summary": "MLO/PCB per-net paths and LGA interface are explicit."
+        },
+        {
+          "lineStart": 45,
+          "lineEnd": 73,
+          "summary": "Module tree names parsers, models, network assembly, merge, GUI, and tests."
+        }
+      ],
+      "urlCount": 37
+    },
+    {
+      "source": "README.md",
+      "sourceBlobSha": "ed220e41eba8efb93555de10ab17617164046f42",
+      "sourceSha256": "988ee1f6148b61865bbeb96893b68c509ad96e4f4ff1f2965e409309003e8a3b",
+      "output": "README.companion.html",
+      "outputSha256": "c48b5b6c49738036fcf176f11af336bf0d3fb64dc1e0fcc5329f5097d2fc44bf",
+      "headingCount": 26,
+      "visualClassification": "PROCESS_FLOW",
+      "visualTitle": "From stackup inputs to Z11/S11",
+      "diagramAdded": true,
+      "evidence": [
+        {
+          "lineStart": 24,
+          "lineEnd": 38,
+          "summary": "Physical model defines MLO/PCB cascade and LGA connection."
+        },
+        {
+          "lineStart": 57,
+          "lineEnd": 63,
+          "summary": "Numbered workflow runs through stackup, geometry, decap, simulation, result plots, and export."
+        }
+      ],
+      "urlCount": 27
+    }
+  ]
+}

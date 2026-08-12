@@ -204,9 +204,9 @@ PI-Expectation/
 │   │   ├── decap_tab.py         # Decap groups, cap model browser
 │   │   ├── simulation_tab.py    # Solver pipeline, calculate button
 │   │   ├── results_tab.py       # Plots, tables, export
-│   │   ├── stackup_view.py      # Cross-section visualization
 │   │   └── widgets/
-│   │       └── mpl_canvas.py    # Matplotlib embedded widget
+│   │       ├── mpl_canvas.py    # Matplotlib embedded widget
+│   │       └── stackup_view.py  # Cross-section visualization
 │   └── tests/
 │       ├── test_via_model.py
 │       ├── test_plane_model.py
@@ -222,6 +222,7 @@ PI-Expectation/
 ├── validate_phase2.py           # Phase 2 verification
 ├── validate_phase3.py           # Phase 3 verification
 ├── PDN_CALC_SPEC.md             # Full development specification
+├── DOCUMENTATION.md             # Technical documentation
 ├── CHANGELOG.md
 └── README.md
 ```
